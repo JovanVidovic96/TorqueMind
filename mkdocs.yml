@@ -1,0 +1,133 @@
+site_name: TorqueMind
+site_description: Smart car diagnostics with a knowledge graph, an experience base and a neural network
+site_url: https://jovanvidovic96.github.io/TorqueMind/
+repo_url: https://github.com/JovanVidovic96/TorqueMind
+repo_name: TorqueMind
+edit_uri: ""
+copyright: TorqueMind, NoSQL Databases course project, Singidunum University
+
+theme:
+  name: material
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - navigation.indexes
+    - search.highlight
+    - content.code.copy
+    - toc.follow
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: blue grey
+      accent: deep orange
+      toggle:
+        icon: material/weather-night
+        name: Dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: blue grey
+      accent: deep orange
+      toggle:
+        icon: material/weather-sunny
+        name: Light mode
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - def_list
+  - tables
+  - md_in_html
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.highlight
+  - pymdownx.inlinehilite
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+
+plugins:
+  - search
+
+nav:
+  - Home: index.md
+  - Requirements:
+      - requirements/index.md
+      - Vision and scope: requirements/vision.md
+      - Stakeholders and actors: requirements/stakeholders.md
+      - Functional requirements: requirements/functional.md
+      - Non-functional requirements: requirements/non-functional.md
+      - Business rules: requirements/business-rules.md
+      - Glossary: requirements/glossary.md
+  - Use cases:
+      - use-cases/index.md
+      - Permissions: use-cases/permissions.md
+      - Account and access:
+          - UC-01 Register an account: use-cases/uc-01.md
+          - UC-02 Verify email address: use-cases/uc-02.md
+          - UC-03 Log in and log out: use-cases/uc-03.md
+          - UC-04 Reset a forgotten password: use-cases/uc-04.md
+          - UC-05 Edit profile and language: use-cases/uc-05.md
+          - UC-06 Delete own account: use-cases/uc-06.md
+          - UC-07 Manage users and roles: use-cases/uc-07.md
+      - Garage:
+          - UC-10 Add a vehicle manually: use-cases/uc-10.md
+          - UC-11 Add a vehicle from its VIN: use-cases/uc-11.md
+          - UC-12 Edit or remove a vehicle: use-cases/uc-12.md
+          - UC-13 View a vehicle's history: use-cases/uc-13.md
+          - UC-14 Find a vehicle by VIN or plate: use-cases/uc-14.md
+      - Diagnosis:
+          - UC-20 Run a diagnosis: use-cases/uc-20.md
+          - UC-21 View a diagnosis result: use-cases/uc-21.md
+          - UC-22 View similar confirmed cases: use-cases/uc-22.md
+          - UC-23 View own diagnosis history: use-cases/uc-23.md
+          - UC-24 Confirm the real fault: use-cases/uc-24.md
+          - UC-61 Accept the disclaimer: use-cases/uc-61.md
+      - Knowledge base:
+          - UC-25 Look up a DTC code: use-cases/uc-25.md
+          - UC-26 Browse the knowledge base: use-cases/uc-26.md
+          - UC-40 Manage the vehicle catalog: use-cases/uc-40.md
+          - UC-41 Manage DTC codes: use-cases/uc-41.md
+          - UC-42 Manage symptoms, causes, components and solutions: use-cases/uc-42.md
+          - UC-43 Link knowledge base items: use-cases/uc-43.md
+      - Experience base:
+          - UC-30 Record a service case: use-cases/uc-30.md
+          - UC-44 Review confirmed cases for training: use-cases/uc-44.md
+      - Machine learning:
+          - UC-50 Manage training examples: use-cases/uc-50.md
+          - UC-51 Train a model version: use-cases/uc-51.md
+          - UC-52 Evaluate and activate a model version: use-cases/uc-52.md
+          - UC-53 View model performance over time: use-cases/uc-53.md
+      - Statistics:
+          - UC-60 View statistics: use-cases/uc-60.md
+  - Architecture:
+      - architecture/index.md
+      - Goals and constraints: architecture/goals-constraints.md
+      - System context: architecture/context.md
+      - Containers: architecture/containers.md
+      - Backend components: architecture/components.md
+      - Runtime views: architecture/runtime.md
+      - Deployment: architecture/deployment.md
+      - Cross-cutting concepts: architecture/crosscutting.md
+      - Quality scenarios: architecture/quality.md
+      - Decisions:
+          - architecture/decisions/index.md
+          - ADR-001 Neo4j as the database: architecture/decisions/adr-001.md
+          - ADR-002 Python and FastAPI backend: architecture/decisions/adr-002.md
+          - ADR-003 Separate ML service: architecture/decisions/adr-003.md
+          - ADR-004 Keycloak for identity: architecture/decisions/adr-004.md
+          - ADR-005 React with Mantine: architecture/decisions/adr-005.md
+          - ADR-006 VIN decoding strategy: architecture/decisions/adr-006.md
+          - ADR-007 Blended diagnosis score: architecture/decisions/adr-007.md
+          - ADR-008 Monorepo and docs as code: architecture/decisions/adr-008.md
+  - Data model:
+      - data-model/index.md
+      - Nodes: data-model/nodes.md
+      - Relationships: data-model/relationships.md
+      - Constraints and indexes: data-model/indexes.md
+      - Query catalog: data-model/queries.md
