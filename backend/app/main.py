@@ -1,0 +1,24 @@
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI
+
+from app.db.driver import create_driver
+from app.routers import health
+from app.settings import get_settings
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    async with create_driver(get_settings()) as driver:
+        app.state.driver = driver
+        yield
+
+
+def create_app() -> FastAPI:
+    app = FastAPI(title="TorqueMind API", lifespan=lifespan)
+    app.include_router(health.router, prefix="/api/v1")
+    return app
+
+
+app = create_app()
