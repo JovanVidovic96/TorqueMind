@@ -17,7 +17,7 @@ The five quality goals in order of priority. When two goals conflict, the higher
 | Constraint | Kind | Consequence |
 | --- | --- | --- |
 | NoSQL Databases course | Organizational | The core data store is a NoSQL database, and the documentation shows modelling, queries, traversal, indexing and aggregation. |
-| Two developers, one of them new to Python and React | Organizational | Conventional, well-documented tools; one backend layout to copy; reviews on every PR. |
+| Two developers, one of them new to Python and React | Organizational | Conventional, well-documented tools; one backend layout to copy; automated checks on every PR, reviewed and merged by the project lead. |
 | Defense in April 2027 | Organizational | Feature freeze on April 4, 2027. Scope is controlled by use case priorities. |
 | No budget | Organizational | Only free and open-source tools and free public data. One small server for the public deployment. |
 | Neo4j Community Edition | Technical | No node key or property existence constraints, no clustering, no online backup. Uniqueness constraints and offline dumps are used instead. |
