@@ -1,0 +1,24 @@
+# Development additions, loaded automatically by `docker compose` inside infra/.
+# Ports are bound to 127.0.0.1, so nothing is reachable from the local network.
+services:
+  neo4j:
+    ports:
+      - "127.0.0.1:7474:7474" # Browser
+      - "127.0.0.1:7687:7687" # Bolt
+
+  keycloak:
+    command: ["start-dev", "--import-realm"]
+    ports:
+      - "127.0.0.1:8080:8080"
+
+  mailpit:
+    image: axllent/mailpit:v1.35
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8025:8025" # Web inbox; Keycloak sends to mailpit:1025 inside the network
+    networks: [edge]
+
+networks:
+  internal:
+    # Docker cannot publish ports of a container that is only on an internal network.
+    internal: false
