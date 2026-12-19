@@ -5,6 +5,7 @@ from fastapi import FastAPI
 
 from app.db.driver import create_driver
 from app.db.migrations import run_migrations
+from app.errors import register_error_handlers
 from app.routers import health
 from app.settings import get_settings
 
@@ -19,6 +20,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
 def create_app() -> FastAPI:
     app = FastAPI(title="TorqueMind API", lifespan=lifespan)
+    register_error_handlers(app)
     app.include_router(health.router, prefix="/api/v1")
     return app
 
