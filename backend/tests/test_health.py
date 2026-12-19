@@ -20,6 +20,7 @@ def test_health(
     body: dict[str, str],
 ) -> None:
     monkeypatch.setenv("NEO4J_PASSWORD", "test-password")
+    monkeypatch.setattr("app.main.run_migrations", AsyncMock())
     monkeypatch.setattr(
         "app.routers.health.is_database_up", AsyncMock(return_value=database_up)
     )

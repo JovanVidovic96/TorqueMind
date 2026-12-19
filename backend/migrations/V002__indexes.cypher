@@ -1,0 +1,9 @@
+CREATE INDEX vehicle_plate IF NOT EXISTS FOR (n:Vehicle) ON (n.plateNormalized);
+CREATE INDEX diagnosis_created IF NOT EXISTS FOR (n:Diagnosis) ON (n.createdAt);
+CREATE INDEX diagnosis_status IF NOT EXISTS FOR (n:Diagnosis) ON (n.status);
+CREATE INDEX service_case_status IF NOT EXISTS FOR (n:ServiceCase) ON (n.status);
+CREATE INDEX service_case_date IF NOT EXISTS FOR (n:ServiceCase) ON (n.date);
+CREATE INDEX cause_system IF NOT EXISTS FOR (n:Cause) ON (n.system);
+CREATE INDEX training_text IF NOT EXISTS FOR (n:TrainingExample) ON (n.normalizedText);
+CREATE INDEX model_version_status IF NOT EXISTS FOR (n:ModelVersion) ON (n.status);
+CREATE INDEX audit_at IF NOT EXISTS FOR (n:AuditEvent) ON (n.at);
