@@ -21,4 +21,4 @@ This section is the software requirements specification (SRS) of TorqueMind v1. 
 
 ## Change control
 
-A requirement changes through a pull request that updates this section, the affected use cases and the traceability links in the same commit. Both team members review it.
+A requirement changes through a pull request that updates this section, the affected use cases and the traceability links in the same commit. Jovan, as project lead, reviews and merges it.

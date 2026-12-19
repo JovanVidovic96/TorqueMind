@@ -4,6 +4,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 from app.db.driver import create_driver
+from app.db.migrations import run_migrations
 from app.routers import health
 from app.settings import get_settings
 
@@ -11,6 +12,7 @@ from app.settings import get_settings
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     async with create_driver(get_settings()) as driver:
+        await run_migrations(driver)
         app.state.driver = driver
         yield
 
