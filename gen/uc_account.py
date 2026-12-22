@@ -12,6 +12,7 @@ UCS = [
         "stakeholders": [
             ("Guest", "wants a short form and a clear next step."),
             ("Admin", "wants every account to start with the lowest role and a verified email."),
+            ("Email owner", "wants no one else to set a password for an account under their address."),
             ("Team", "wants no password to ever reach the backend."),
         ],
         "pre": ["The guest is not logged in.", "The registration page of the Keycloak realm is enabled."],
@@ -19,23 +20,27 @@ UCS = [
         "main": [
             "The guest selects **Create account**.",
             "The web app redirects to the Keycloak registration page in the language currently selected in the web app.",
-            "The guest enters email, display name, password and password confirmation.",
-            "Keycloak checks that the email is not taken and that the password meets the realm policy: at least 10 characters, at least one digit, not equal to the email.",
-            "Keycloak creates the account with the `owner` role and an unverified email.",
-            "Keycloak sends a verification email and shows a page asking the guest to check their inbox. The flow continues in [UC-02](uc-02.md).",
+            "The guest enters email and display name.",
+            "Keycloak checks that the email is not taken and that the display name has 2 to 50 characters.",
+            "Keycloak creates the account with the `owner` role, an unverified email and no password.",
+            "Keycloak sends a verification email and shows a page asking the guest to check their inbox. The password is set after the email is verified, in [UC-02](uc-02.md).",
         ],
         "alt": [
             ("2a", "The guest already has an account", [
                 "The guest selects **Log in** on the registration page.",
                 "The flow continues in [UC-03](uc-03.md).",
             ]),
+            ("6a", "The email does not arrive", [
+                "The guest selects the link to send the email again on the same page.",
+                "Keycloak sends a new verification email. The flow continues in [UC-02](uc-02.md).",
+            ]),
         ],
         "exc": [
-            ("E1", "Email already registered", "Keycloak shows that an account with this email exists and offers **Log in** and **Forgot password**. Nothing is created."),
-            ("E2", "Password does not meet the policy", "Keycloak marks the password field with the rule that failed. Nothing is created."),
+            ("E1", "Email already registered", "Keycloak marks the email field as already used by an account. Nothing is created."),
+            ("E2", "Display name too short or too long", "Keycloak marks the display name field. Nothing is created."),
             ("E3", "Mail server unreachable", "The account is created. The guest sees the verification page and can request the email again from it once mail works."),
         ],
-        "post_ok": "An unverified account with the `owner` role exists in Keycloak, and a verification email has been sent.",
+        "post_ok": "An account with the `owner` role, an unverified email and no password exists in Keycloak, and a verification email has been sent.",
         "post_min": "Invalid input creates nothing. The backend and the graph are not touched: the `User` node is created on the first login (UC-03).",
         "seq": """
 sequenceDiagram
@@ -46,9 +51,9 @@ sequenceDiagram
     G->>W: Create account
     W->>K: Redirect to registration page
     K-->>G: Registration form
-    G->>K: Email, display name, password
-    K->>K: Check email is free and password policy
-    K->>K: Create user, role owner, email unverified
+    G->>K: Email and display name
+    K->>K: Check email is free and display name length
+    K->>K: Create user, role owner, email unverified, no password
     K->>M: Send verification email
     K-->>G: Check your inbox page
 """,
@@ -58,12 +63,12 @@ flowchart TD
     A --> B[Keycloak registration form]
     B --> C{Has an account already?}
     C -- yes --> L[Go to UC-03 Log in]
-    C -- no --> D[Enter email, name, password]
+    C -- no --> D[Enter email and display name]
     D --> F{Email free?}
-    F -- no --> F1[Show email exists, offer login or reset] --> B
-    F -- yes --> P{Password meets policy?}
-    P -- no --> P1[Mark password field] --> D
-    P -- yes --> K[Create account, role owner, unverified]
+    F -- no --> F1[Mark email as already used] --> D
+    F -- yes --> P{Display name 2 to 50 characters?}
+    P -- no --> P1[Mark display name field] --> D
+    P -- yes --> K[Create account, role owner, unverified, no password]
     K --> M{Mail sent?}
     M -- yes --> V[Show check your inbox]
     M -- no --> V2[Show inbox page with resend option]
@@ -73,13 +78,13 @@ flowchart TD
 """,
         "impl": [
             ("Endpoint", "None in the backend. Keycloak registration page"),
-            ("Configuration", "Realm settings: registration allowed, verify email on, default role `owner`, password policy `length(10) and digits(1) and notEmail`"),
+            ("Configuration", "Realm file `infra/keycloak/torquemind-realm.json`: registration allowed, email as username, verify email on, default role `owner`, display name 2 to 50 characters. With email verification on, Keycloak asks for the password only after the email is verified (UC-02)"),
             ("Screen", "Keycloak registration page with the TorqueMind theme, in Serbian and English"),
         ],
         "tests": [
-            ("Register with a new email and a valid password", "Account exists with role owner, email unverified, a message is waiting in Mailpit"),
+            ("Register with a new email and display name", "Account exists with role owner, email unverified and no password, a message is waiting in Mailpit"),
             ("Register with an email that already exists", "Error shown, no second account"),
-            ("Register with a 9-character password", "Password rule error, no account"),
+            ("Register with a 1-character display name", "Field error, no account"),
             ("Register while Mailpit is stopped", "Account created, resend works after Mailpit starts"),
             ("Inspect backend logs and graph after registration", "No request reached the API and no `User` node exists yet"),
         ],
@@ -93,7 +98,7 @@ flowchart TD
         "priority": "Must",
         "req": ["FR-02"],
         "br": ["BR-02"],
-        "goal": "A newly registered person proves they own the email address, so the account can be used.",
+        "goal": "A newly registered person proves they own the email address and sets a password, so the account can be used.",
         "stakeholders": [
             ("Guest", "wants one click from the email to a working account."),
             ("Admin", "wants no unverified accounts using the system."),
@@ -103,24 +108,30 @@ flowchart TD
         "main": [
             "The guest opens the email and selects the verification link.",
             "Keycloak checks the link's token: it belongs to this account and has not expired (valid for 24 hours).",
-            "Keycloak marks the email as verified.",
-            "Keycloak signs the guest in and redirects to the web app.",
+            "Keycloak marks the email as verified and asks for a new password twice.",
+            "The guest enters the password twice.",
+            "Keycloak checks the realm policy: at least 10 characters, at least one digit, not equal to the email.",
+            "Keycloak stores the password, signs the guest in and redirects to the web app.",
             "The web app completes the login as in [UC-03](uc-03.md), steps 5 to 8.",
         ],
         "alt": [
-            ("1a", "The guest tries to log in before verifying", [
-                "Keycloak shows a page saying the email must be verified, with **Resend email**.",
-                "The guest selects **Resend email**. Keycloak sends a new link.",
+            ("1a", "The email is lost and the inbox page is closed", [
+                "The guest selects **Forgot password** on the login page and enters the email, as in [UC-04](uc-04.md).",
+                "The guest follows the link from that email. Keycloak sees that the email is not verified and sends a new verification email.",
                 "The flow continues at step 1.",
+            ]),
+            ("5a", "The password does not meet the policy", [
+                "Keycloak marks the password field with the rule that failed and stores nothing.",
+                "The flow continues at step 4.",
             ]),
         ],
         "exc": [
-            ("E1", "Link expired", "Keycloak shows that the link expired and offers **Resend email**. The account stays unverified."),
+            ("E1", "Link expired", "Keycloak shows that the action expired. The account stays unverified, and the guest gets a new link as in 1a."),
             ("E2", "Link already used", "Keycloak shows that the email is already verified and offers **Log in**."),
             ("E3", "Link changed or invalid", "Keycloak shows a generic invalid link page. Nothing changes."),
         ],
-        "post_ok": "The email is verified and the user is logged in.",
-        "post_min": "An expired or invalid link changes nothing on the account.",
+        "post_ok": "The email is verified, the account has a password that meets the policy, and the user is logged in.",
+        "post_min": "An expired or invalid link changes nothing on the account. A password that fails the policy is not stored.",
         "seq": """
 sequenceDiagram
     actor G as Guest
@@ -131,6 +142,9 @@ sequenceDiagram
     G->>K: Follow verification link
     K->>K: Validate token and expiry
     K->>K: Mark email verified
+    K-->>G: New password form
+    G->>K: Password twice
+    K->>K: Check password policy and store password
     K-->>W: Redirect with authorization code
     W->>W: Complete login as in UC-03
     W-->>G: Dashboard
@@ -140,23 +154,27 @@ flowchart TD
     S((Start)) --> A[Open email and follow link]
     A --> B{Token valid?}
     B -- invalid --> X[Show invalid link page] --> E((End))
-    B -- expired --> R[Show expired page with resend]
-    R --> R1[Send new link] --> A
+    B -- expired --> R[Show action expired]
+    R --> R1[Forgot password sends a new verification link] --> A
     B -- already used --> U[Show already verified, offer login] --> E
     B -- yes --> V[Mark email verified]
-    V --> L[Sign in and redirect to web app]
+    V --> P[Enter password twice]
+    P --> Q{Meets policy?}
+    Q -- no --> Q1[Mark password field] --> P
+    Q -- yes --> L[Store password, sign in and redirect to web app]
     L --> D[Dashboard] --> E
 """,
         "impl": [
             ("Endpoint", "None in the backend. Keycloak verification action"),
-            ("Configuration", "Email verification action token lifespan: 24 hours"),
-            ("Screen", "Keycloak info pages with the TorqueMind theme"),
+            ("Configuration", "Email verification action token lifespan: 24 hours. Password policy `length(10) and digits(1) and notEmail`"),
+            ("Screen", "Keycloak info and update password pages with the TorqueMind theme"),
         ],
         "tests": [
-            ("Follow a fresh link", "Email verified, user lands on the dashboard"),
+            ("Follow a fresh link and set a valid password", "Email verified, user lands on the dashboard"),
             ("Follow a link after 24 hours", "Expired page, account still unverified"),
             ("Follow the same link twice", "Second time shows already verified"),
-            ("Log in before verifying and resend", "New email in Mailpit, new link works"),
+            ("Close the inbox page, then use Forgot password", "New verification email in Mailpit, its link works"),
+            ("Set a 9-character password, then one without a digit", "Rule error each time, no password stored"),
         ],
     },
     {
