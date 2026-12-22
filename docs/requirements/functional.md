@@ -6,7 +6,7 @@ Each requirement is implemented by the listed use cases and verified by their te
 
 | Id | Requirement | Priority | Use cases |
 | --- | --- | --- | --- |
-| FR-01 | A guest can register with email, password and display name. The new account gets the owner role. | Must | UC-01 |
+| FR-01 | A guest can register with email and display name and sets the password after verifying the email. The new account gets the owner role. | Must | UC-01 |
 | FR-02 | The system sends a verification email after registration. An account cannot log in until its email is verified. | Must | UC-02 |
 | FR-03 | A user logs in and out through Keycloak. Logging out ends the session in the web app and in Keycloak. | Must | UC-03 |
 | FR-04 | A guest can reset a forgotten password through a link sent by email. | Must | UC-04 |

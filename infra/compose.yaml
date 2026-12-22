@@ -60,6 +60,10 @@ services:
       KC_HTTP_RELATIVE_PATH: /auth
       KC_HTTP_MANAGEMENT_RELATIVE_PATH: /
       KC_HEALTH_ENABLED: "true"
+      # Values for the placeholders in keycloak/torquemind-realm.json.
+      WEB_URL: ${WEB_URL:-http://localhost:5173}
+      SMTP_HOST: ${SMTP_HOST:-mailpit}
+      SMTP_PORT: ${SMTP_PORT:-1025}
     volumes:
       - ./keycloak:/opt/keycloak/data/import:ro
     networks: [edge, internal]
