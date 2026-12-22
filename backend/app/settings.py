@@ -10,6 +10,8 @@ class Settings(BaseSettings):
     neo4j_uri: str = "bolt://localhost:7687"
     neo4j_user: str = "neo4j"
     neo4j_password: SecretStr
+    keycloak_issuer: str = "http://localhost:8080/auth/realms/torquemind"
+    keycloak_audience: str = "torquemind-api"
 
 
 @lru_cache
