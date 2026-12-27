@@ -1,3 +1,5 @@
+"""Tests that every kind of error is returned as problem details."""
+
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
@@ -7,11 +9,14 @@ from app.errors import ApiError, register_error_handlers
 
 
 class CarInput(BaseModel):
+    """Request body used to trigger a validation error."""
+
     mileage: int = Field(ge=0)
 
 
 @pytest.fixture
 def client() -> TestClient:
+    """App with routes that raise each kind of error."""
     app = FastAPI()
     register_error_handlers(app)
 

@@ -1,3 +1,5 @@
+"""Tests for the migration runner against a real Neo4j."""
+
 from pathlib import Path
 
 import pytest

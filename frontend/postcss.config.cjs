@@ -1,3 +1,4 @@
+// Mantine's PostCSS preset (rem(), light-dark()) and its breakpoint variables.
 module.exports = {
   plugins: {
     'postcss-preset-mantine': {},

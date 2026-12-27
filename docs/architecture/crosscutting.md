@@ -3,6 +3,7 @@
 ## Authentication and authorization
 
 - The web app logs in with OIDC Authorization Code and PKCE through the public client `torquemind-web`. Tokens stay in memory; the refresh token is refreshed in the background.
+- Because tokens stay in memory, a page reload loses them. The next protected page redirects to Keycloak, which still has its session cookie and returns at once without asking for the password. Pages other than the landing page require a login; this check in the web app only guides the user, the API enforces access.
 - The API accepts only `Authorization: Bearer` tokens issued by the TorqueMind realm. It verifies the signature with Keycloak's public keys (cached for 10 minutes and refreshed when an unknown key id appears), plus issuer, audience and expiry.
 - Roles come from the token's realm roles. `require_role("expert")` guards routes; ownership is checked in the service layer against the graph.
 - A missing or invalid token gives 401, a wrong role 403, and an object the user may not see 404, so ids cannot be probed.
@@ -65,3 +66,29 @@ All request bodies are Pydantic models with explicit limits. Business rules that
 ## Configuration
 
 All settings are environment variables read by `pydantic-settings`, with safe defaults for development. Secrets are never committed; production values live in an `.env` file on the server readable only by the deploy user. Tunable diagnosis settings (weights, threshold, timeouts) are stored in the graph as a `Settings` node and changed by admins.
+
+The web app is configured at build time through Vite variables. They are built into the public JavaScript, so they hold no secrets:
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `VITE_OIDC_AUTHORITY` | `http://localhost:8080/auth/realms/torquemind` | Keycloak realm URL (OIDC issuer) |
+| `VITE_OIDC_CLIENT_ID` | `torquemind-web` | Public OIDC client of the web app |
+
+The web app calls the API on its own origin under `/api`: in development the Vite dev server forwards these requests to the API, in production Caddy does, so no CORS configuration is needed.
+
+## Code conventions
+
+All code, identifiers, comments and commit messages are in English. CI rejects a pull request that breaks the checks below.
+
+| Part | Formatting | Linting | Types | Tests |
+| --- | --- | --- | --- | --- |
+| Backend, ML service | Ruff format | Ruff | mypy | pytest |
+| Web app | Prettier | oxlint | TypeScript (`tsc`) | Vitest, Playwright |
+
+Documentation in code is required:
+
+- **Python:** every module, package (`__init__.py`), class and function has a docstring. Test modules, fixtures and test helpers have one too; a test function's name describes the test, so it needs none.
+- **TypeScript:** every exported component, function, constant and type has a JSDoc comment (`/** ... */`). Test files have a header comment and their helpers have JSDoc.
+- **Configuration files** (Vite, PostCSS, Compose, CI) explain settings whose reason is not obvious.
+
+Docstrings are short and precise: one sentence on what the code does, plus what it returns or raises when that is not clear from the signature. They explain why, never repeat the code, and are updated in the same change as the code. Inline comments are kept for non-obvious decisions.

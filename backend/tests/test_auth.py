@@ -1,3 +1,5 @@
+"""Tests for token validation (`current_user`) and role checks (`require_role`)."""
+
 import time
 from typing import Annotated, Any
 
@@ -22,6 +24,8 @@ OTHER_KEY = rsa.generate_private_key(public_exponent=65537, key_size=2048)
 
 
 class FakeKeyClient:
+    """Stands in for Keycloak's key endpoint and always returns `KEY`."""
+
     def get_signing_key_from_jwt(self, token: str) -> jwt.PyJWK:
         return jwt.PyJWK.from_dict(
             jwt.algorithms.RSAAlgorithm.to_jwk(KEY.public_key(), as_dict=True)
@@ -29,6 +33,7 @@ class FakeKeyClient:
 
 
 def make_token(key: Any = KEY, **changes: Any) -> str:
+    """Sign a valid owner token; `changes` override or add claims."""
     claims = {
         "iss": ISSUER,
         "aud": ["torquemind-api", "account"],
@@ -43,6 +48,7 @@ def make_token(key: Any = KEY, **changes: Any) -> str:
 
 @pytest.fixture
 def client(monkeypatch: pytest.MonkeyPatch) -> TestClient:
+    """App with `/me` (any user) and `/admin` (admin role) using the fake keys."""
     monkeypatch.setenv("NEO4J_PASSWORD", "test-password")
     get_settings.cache_clear()
     app = FastAPI()
@@ -63,6 +69,7 @@ def client(monkeypatch: pytest.MonkeyPatch) -> TestClient:
 
 
 def call(client: TestClient, path: str, token: str) -> Any:
+    """GET `path` with `token` as bearer."""
     return client.get(path, headers={"Authorization": f"Bearer {token}"})
 
 

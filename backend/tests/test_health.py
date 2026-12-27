@@ -1,3 +1,5 @@
+"""Tests for `GET /api/v1/health` with the database up and down."""
+
 from unittest.mock import AsyncMock
 
 import pytest
