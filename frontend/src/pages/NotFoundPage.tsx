@@ -1,6 +1,7 @@
 import { Button, Stack, Text, Title } from '@mantine/core';
 import { Link } from 'react-router';
 
+/** Shown for any unknown path. */
 export function NotFoundPage() {
   return (
     <Stack align="flex-start">

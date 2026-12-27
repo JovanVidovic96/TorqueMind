@@ -1,3 +1,5 @@
+"""FastAPI application: wiring of the driver, migrations, error handlers and routers."""
+
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
@@ -12,6 +14,7 @@ from app.settings import get_settings
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    """Open the Neo4j driver and apply pending migrations for the app's lifetime."""
     async with create_driver(get_settings()) as driver:
         await run_migrations(driver)
         app.state.driver = driver
@@ -19,6 +22,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
 
 def create_app() -> FastAPI:
+    """Build the API with error handlers and all routers under `/api/v1`."""
     app = FastAPI(title="TorqueMind API", lifespan=lifespan)
     register_error_handlers(app)
     app.include_router(health.router, prefix="/api/v1")

@@ -1,6 +1,7 @@
 import { Button, Stack, Text, Title } from '@mantine/core';
 import { Link } from 'react-router';
 
+/** Public landing page. */
 export function HomePage() {
   return (
     <Stack align="flex-start">

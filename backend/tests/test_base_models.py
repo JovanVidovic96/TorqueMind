@@ -1,3 +1,5 @@
+"""Tests for the base models and helpers in `app.models.base`."""
+
 import pytest
 from neo4j.time import DateTime
 from pydantic import ValidationError
@@ -6,6 +8,8 @@ from app.models.base import Language, NodeModel, new_id, pick_text
 
 
 class CarModel(NodeModel):
+    """Minimal node model for the tests."""
+
     mileage_km: int
 
 
